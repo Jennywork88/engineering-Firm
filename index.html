@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pre-Tech Solutions Sdn Bhd — AI Quotation &amp; Manufacturing Intelligence Platform</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@18.3.1",
+    "react-dom/client": "https://esm.sh/react-dom@18.3.1/client",
+    "lucide-react": "https://esm.sh/lucide-react@0.417.0?deps=react@18.3.1"
+  }
+}
+</script>
+<style>
+  body { margin: 0; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #475569; border-radius: 9999px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="module">
+import ReactDOM from "react-dom/client";
+import React, { useState, useMemo } from "react";
+import {
+  Factory,
+  FileText,
+  Cpu,
+  Gauge,
+  TrendingUp,
+  TrendingDown,
+  AlertTriangle,
+  CheckCircle2,
+  Clock,
+  Search,
+  Filter,
+  Upload,
+  Settings,
+  BarChart3,
+  Wrench,
+  Zap,
+  ShieldCheck,
+  DollarSign,
+  Package,
+  ArrowRight,
+  X,
+  ChevronRight,
+  Mail,
+  Phone,
+  MapPin,
+  Users,
+  Calendar,
+  Download,
+  Play,
+  Pause,
+  RefreshCw,
+  Layers,
+  Ruler,
+  Target,
+  Sparkles,
+  ClipboardList,
+  Activity,
+  PauseCircle,
+  CircleAlert,
+  FileSearch,
+  Boxes
+} from "lucide-react";
+const THEME = {
+  bg: "bg-slate-950",
+  panel: "bg-slate-900",
+  panelAlt: "bg-slate-800/60",
+  border: "border-slate-800",
+  text: "text-slate-100",
+  sub: "text-slate-400",
+  accent: "orange"
+};
+function Badge({ text, styleMap, fallback = "bg-slate-700 text-slate-200" }) {
+  const cls = styleMap && styleMap[text] || fallback;
+  return /* @__PURE__ */ React.createElement("span", { className: `inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap ${cls}` }, text);
+}
+function SectionCard({ title, icon: Icon, action, children, sub }) {
+  return /* @__PURE__ */ React.createElement("div", { className: `${THEME.panel} border ${THEME.border} rounded-2xl p-5 shadow-lg shadow-black/20` }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-4 flex-wrap gap-3" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, Icon && /* @__PURE__ */ React.createElement("div", { className: "w-8 h-8 rounded-lg bg-orange-500/10 flex items-center justify-center" }, /* @__PURE__ */ React.createElement(Icon, { className: "w-4.5 h-4.5 text-orange-400", size: 18 })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { className: "text-slate-100 font-semibold text-base" }, title), sub && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-500" }, sub))), action), children);
+}
+function StatCard({ icon: Icon, label, value, sub, trend, trendUp, color = "orange" }) {
+  const colorMap = {
+    orange: "from-orange-500 to-amber-600",
+    sky: "from-sky-500 to-blue-600",
+    emerald: "from-emerald-500 to-teal-600",
+    red: "from-rose-500 to-red-600",
+    violet: "from-violet-500 to-purple-600"
+  };
+  return /* @__PURE__ */ React.createElement("div", { className: `${THEME.panel} border ${THEME.border} rounded-2xl p-4 flex flex-col gap-2` }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between" }, /* @__PURE__ */ React.createElement("div", { className: `w-9 h-9 rounded-xl bg-gradient-to-br ${colorMap[color]} flex items-center justify-center shadow-md` }, /* @__PURE__ */ React.createElement(Icon, { className: "w-4.5 h-4.5 text-white", size: 18 })), trend && /* @__PURE__ */ React.createElement("span", { className: `text-xs font-semibold flex items-center gap-0.5 ${trendUp ? "text-emerald-400" : "text-rose-400"}` }, trendUp ? /* @__PURE__ */ React.createElement(TrendingUp, { size: 12 }) : /* @__PURE__ */ React.createElement(TrendingDown, { size: 12 }), " ", trend)), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "text-2xl font-bold text-slate-50" }, value), /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-400 mt-0.5" }, label), sub && /* @__PURE__ */ React.createElement("div", { className: "text-[11px] text-slate-500 mt-0.5" }, sub)));
+}
+const RFQ_POOL = [
+  {
+    id: "RFQ-2461",
+    customer: "Meridian Aerospace Components",
+    industry: "Aerospace",
+    part: "Turbine Housing Bracket",
+    fileName: "TB-4471-RevC.dwg",
+    dateSubmitted: "2026-06-28",
+    quantity: 250,
+    stage: "Quoted",
+    specs: {
+      material: "Titanium Ti-6Al-4V",
+      dimensions: "142 x 88 x 36 mm",
+      tolerances: "\xB10.02mm (critical bore) / \xB10.05mm (general)",
+      surfaceFinish: "Ra 0.8 \u03BCm",
+      features: "M6x1.0 (4x), M10x1.5 (2x) threaded ports"
+    },
+    processes: ["5-Axis CNC Milling", "Wire EDM (internal slot)", "Precision Grinding"],
+    missing: ["Heat treatment spec not specified on drawing", "No GD&T datum reference for bore concentricity"],
+    risks: [
+      { level: "High", text: "Ti-6Al-4V tight bore tolerance may need EDM finishing pass \u2014 tool wear risk" },
+      { level: "Medium", text: "Thin wall section (2.1mm) prone to distortion during 5-axis roughing" }
+    ],
+    costDrivers: [
+      { factor: "Titanium raw material", impact: "High" },
+      { factor: "5-axis setup & fixturing", impact: "High" },
+      { factor: "Wire EDM cycle time", impact: "Medium" }
+    ],
+    aiConfidence: 94,
+    price: 186.5,
+    leadTime: "18 working days"
+  },
+  {
+    id: "RFQ-2465",
+    customer: "Sunrise MedTech Instruments",
+    industry: "Medical",
+    part: "Surgical Handle Housing",
+    fileName: "SHH-102-RevA.pdf",
+    dateSubmitted: "2026-06-30",
+    quantity: 1200,
+    stage: "Under Technical Review",
+    specs: {
+      material: "316L Stainless Steel",
+      dimensions: "58 x 22 x 18 mm",
+      tolerances: "\xB10.03mm (bore fit), \xB10.1mm (general)",
+      surfaceFinish: "Ra 0.4 \u03BCm, passivated per ASTM A967",
+      features: "Snap-fit groove, laser-mark zone"
+    },
+    processes: ["CNC Milling (3-axis)", "CNC Turning", "Precision Grinding", "Passivation (outsourced)"],
+    missing: ["Laser marking artwork file not attached", "Passivation batch cert requirement not confirmed"],
+    risks: [
+      { level: "Medium", text: "Ra 0.4\u03BCm finish on internal bore will need secondary polishing operation" },
+      { level: "Low", text: "High quantity (1,200) \u2014 batch consistency check advised for snap-fit groove" }
+    ],
+    costDrivers: [
+      { factor: "Secondary polishing", impact: "Medium" },
+      { factor: "Passivation outsourcing", impact: "Medium" },
+      { factor: "Tooling for snap-fit groove", impact: "Low" }
+    ],
+    aiConfidence: 89,
+    price: 24.2,
+    leadTime: "15 working days"
+  },
+  {
+    id: "RFQ-2470",
+    customer: "Velocity Automotive Parts",
+    industry: "Automotive",
+    part: "Transmission Sensor Bracket",
+    fileName: "TSB-9902.dxf",
+    dateSubmitted: "2026-07-01",
+    quantity: 5e3,
+    stage: "Received",
+    specs: {
+      material: "Aluminum 6061-T6",
+      dimensions: "76 x 40 x 12 mm",
+      tolerances: "\xB10.08mm (general)",
+      surfaceFinish: "As-machined, Ra 1.6 \u03BCm",
+      features: "2x M5 mounting holes, chamfered edges"
+    },
+    processes: ["High-Speed CNC Milling (HSM)", "CNC Drilling"],
+    missing: ["Annual volume / delivery schedule not stated", "Plating / coating requirement unclear"],
+    risks: [
+      { level: "Low", text: "High volume (5,000) \u2014 recommend jig/fixture investment for cycle time reduction" }
+    ],
+    costDrivers: [
+      { factor: "Cycle time at volume", impact: "High" },
+      { factor: "Fixturing investment", impact: "Medium" }
+    ],
+    aiConfidence: 91,
+    price: 8.7,
+    leadTime: "20 working days"
+  },
+  {
+    id: "RFQ-2472",
+    customer: "Golden Mould & Tooling",
+    industry: "Tooling",
+    part: "Injection Mould Core Insert",
+    fileName: "MCI-771-RevB.dwg",
+    dateSubmitted: "2026-07-02",
+    quantity: 8,
+    stage: "Received",
+    specs: {
+      material: "Tool Steel NAK80",
+      dimensions: "220 x 160 x 95 mm",
+      tolerances: "\xB10.01mm (parting line), \xB10.02mm (core profile)",
+      surfaceFinish: "Mirror polish SPI A-2 on cavity face",
+      features: "Cooling channels (\xD86mm x 4), ejector pin holes"
+    },
+    processes: ["HSM Roughing & Finishing", "Sinker EDM (deep ribs)", "Wire EDM (ejector holes)", "Mirror Polishing"],
+    missing: ["Steel hardness (HRC) target not specified", "Cooling channel layout drawing incomplete on sheet 2"],
+    risks: [
+      { level: "High", text: "\xB10.01mm parting-line tolerance is at the edge of HSM process capability \u2014 recommend EDM finishing verification" },
+      { level: "Medium", text: "Deep rib geometry (>8:1 depth-to-width) increases EDM electrode wear risk" }
+    ],
+    costDrivers: [
+      { factor: "Mirror polishing labour", impact: "High" },
+      { factor: "EDM electrode consumption", impact: "High" },
+      { factor: "NAK80 material cost", impact: "Medium" }
+    ],
+    aiConfidence: 82,
+    price: 4650,
+    leadTime: "25 working days"
+  },
+  {
+    id: "RFQ-2455",
+    customer: "OptiComm Networks",
+    industry: "Telecom",
+    part: "RF Shield Enclosure",
+    fileName: "RFS-330.step",
+    dateSubmitted: "2026-06-24",
+    quantity: 3e3,
+    stage: "Won",
+    specs: {
+      material: "Brass C360",
+      dimensions: "48 x 36 x 9 mm",
+      tolerances: "\xB10.05mm (general)",
+      surfaceFinish: "Ra 1.6 \u03BCm, tin-plated",
+      features: "EMI gasket groove, 6x snap tabs"
+    },
+    processes: ["CNC Milling", "CNC Turning (bosses)", "Tin Plating (outsourced)"],
+    missing: [],
+    risks: [
+      { level: "Low", text: "Thin snap tabs (0.6mm) \u2014 monitor for burr formation during deburring" }
+    ],
+    costDrivers: [
+      { factor: "Tin plating outsourcing", impact: "Medium" },
+      { factor: "Brass material", impact: "Medium" }
+    ],
+    aiConfidence: 97,
+    price: 6.4,
+    leadTime: "14 working days"
+  },
+  {
+    id: "RFQ-2440",
+    customer: "Circuvolt Electronics",
+    industry: "Electronics",
+    part: "Heat Sink Base Plate",
+    fileName: "HSB-118-RevD.dwg",
+    dateSubmitted: "2026-06-15",
+    quantity: 1e4,
+    stage: "Lost",
+    specs: {
+      material: "Aluminum 6063-T5",
+      dimensions: "100 x 100 x 6 mm",
+      tolerances: "\xB10.1mm (general), flatness 0.03mm",
+      surfaceFinish: "Anodized Type II, black",
+      features: "Fin array (32x), 4x M3 tapped holes"
+    },
+    processes: ["HSM Milling", "CNC Drilling & Tapping", "Anodizing (outsourced)"],
+    missing: [],
+    risks: [
+      { level: "Medium", text: "0.03mm flatness spec across 100x100mm plate needs stress-relief pass before finishing" }
+    ],
+    costDrivers: [
+      { factor: "Fin array machining time", impact: "High" },
+      { factor: "Anodizing outsourcing", impact: "Low" }
+    ],
+    aiConfidence: 90,
+    price: 3.1,
+    leadTime: "16 working days",
+    lostReason: "Lost on price to a domestic competitor (~9% lower quote)"
+  }
+];
+const UPLOAD_SIM_POOL = [
+  {
+    customer: "Falcon Precision Aerostructures",
+    industry: "Aerospace",
+    part: "Wing Rib Connector",
+    fileName: "WRC-551-RevA.dwg",
+    quantity: 400,
+    specs: {
+      material: "Aluminum 7075-T6",
+      dimensions: "165 x 60 x 24 mm",
+      tolerances: "\xB10.03mm (mating face), \xB10.08mm (general)",
+      surfaceFinish: "Ra 1.2 \u03BCm, chromate conversion coating",
+      features: "3x countersunk holes, radiused edge (R2)"
+    },
+    processes: ["5-Axis CNC Milling", "CNC Drilling & Countersinking"],
+    missing: ["Chromate coating spec (Class 1A/3) not indicated", "Edge radius tolerance band not dimensioned"],
+    risks: [
+      { level: "Medium", text: "7075-T6 high-speed machining generates residual stress \u2014 recommend stress-relief before final pass" }
+    ],
+    costDrivers: [
+      { factor: "5-axis programming time", impact: "Medium" },
+      { factor: "Chromate coating outsourcing", impact: "Low" }
+    ],
+    aiConfidence: 88,
+    price: 42.9,
+    leadTime: "17 working days"
+  },
+  {
+    customer: "Lumina Diagnostics",
+    industry: "Medical",
+    part: "Cartridge Housing Base",
+    fileName: "CHB-220-RevC.step",
+    quantity: 6e3,
+    specs: {
+      material: "Delrin (Acetal POM)",
+      dimensions: "72 x 34 x 15 mm",
+      tolerances: "\xB10.05mm (snap features), \xB10.1mm (general)",
+      surfaceFinish: "As-machined, medical-grade cleanliness",
+      features: "Micro-channel (0.8mm), snap-fit lid interface"
+    },
+    processes: ["High-Speed CNC Milling", "Micro-drilling"],
+    missing: ["Cleanroom classification requirement not stated", "Micro-channel depth tolerance missing"],
+    risks: [
+      { level: "High", text: "0.8mm micro-channel width approaches minimum achievable tool diameter \u2014 verify with sample part" }
+    ],
+    costDrivers: [
+      { factor: "Micro-tooling wear", impact: "High" },
+      { factor: "High-volume cycle time", impact: "Medium" }
+    ],
+    aiConfidence: 85,
+    price: 3.85,
+    leadTime: "19 working days"
+  },
+  {
+    customer: "TerraDrive Industrial",
+    industry: "Automotive",
+    part: "Gearbox Housing Cover",
+    fileName: "GHC-004-RevB.dwg",
+    quantity: 1500,
+    specs: {
+      material: "Cast Aluminum A380",
+      dimensions: "210 x 180 x 40 mm",
+      tolerances: "\xB10.05mm (bearing bore), \xB10.15mm (general)",
+      surfaceFinish: "Ra 1.6 \u03BCm, machined faces only",
+      features: "Bearing bore, 8x through-holes, gasket face"
+    },
+    processes: ["CNC Milling", "CNC Boring (bearing bore)", "CNC Drilling"],
+    missing: ["Gasket face flatness callout not specified"],
+    risks: [
+      { level: "Medium", text: "Cast blank stock variation may affect first-op datum setup \u2014 recommend incoming inspection" }
+    ],
+    costDrivers: [
+      { factor: "Boring operation precision", impact: "Medium" },
+      { factor: "Cast blank sourcing", impact: "Low" }
+    ],
+    aiConfidence: 86,
+    price: 31.4,
+    leadTime: "21 working days"
+  }
+];
+const MACHINES = [
+  { id: "CNC-05", name: "5-Axis CNC Machining Center", model: "Mazak VARIAXIS i-700", type: "CNC Milling", status: "Running", oee: 87, availability: 94, performance: 91, quality: 98.5, utilization: 92, cycleTime: "14.2 min/part", partsToday: 46, spindleLoad: 68, vibration: "Normal", temp: 42, alerts: [] },
+  { id: "HSM-02", name: "High-Speed Machining Center", model: "Makino V33i", type: "HSM", status: "Running", oee: 79, availability: 88, performance: 89, quality: 99.1, utilization: 85, cycleTime: "9.6 min/part", partsToday: 63, spindleLoad: 74, vibration: "Normal", temp: 45, alerts: [] },
+  { id: "CNC-08", name: "3-Axis CNC Mill", model: "Haas VF-4", type: "CNC Milling", status: "Running", oee: 81, availability: 90, performance: 88, quality: 99.4, utilization: 88, cycleTime: "11.4 min/part", partsToday: 52, spindleLoad: 61, vibration: "Normal", temp: 40, alerts: [] },
+  { id: "CNC-02", name: "CNC Turning Center", model: "DMG MORI NLX 2500", type: "CNC Turning", status: "Maintenance", oee: 0, availability: 0, performance: 0, quality: 0, utilization: 0, cycleTime: "-", partsToday: 0, spindleLoad: 0, vibration: "-", temp: 28, alerts: [{ id: "AL-101", severity: "Medium", text: "Scheduled preventive maintenance in progress (started 09:10)" }] },
+  { id: "EDM-03", name: "Wire EDM", model: "Sodick ALN400G", type: "Wire EDM", status: "Alert", oee: 54, availability: 71, performance: 76, quality: 99.8, utilization: 65, cycleTime: "38 min/part", partsToday: 11, spindleLoad: 0, vibration: "Elevated", temp: 39, alerts: [{ id: "AL-102", severity: "High", text: "Wire breakage detected \u2014 3 occurrences in the last hour" }] },
+  { id: "EDM-01", name: "Sinker EDM", model: "Makino EDNC", type: "EDM", status: "Idle", oee: 31, availability: 100, performance: 31, quality: 100, utilization: 22, cycleTime: "-", partsToday: 2, spindleLoad: 0, vibration: "Normal", temp: 30, alerts: [] },
+  { id: "CNC-11", name: "CNC Turning Center", model: "Okuma LB3000", type: "CNC Turning", status: "Running", oee: 84, availability: 93, performance: 90, quality: 99.2, utilization: 89, cycleTime: "7.1 min/part", partsToday: 71, spindleLoad: 58, vibration: "Normal", temp: 41, alerts: [] }
+];
+const AI_INSIGHTS_POOL = [
+  { id: "IN-01", source: "IoT", severity: "High", title: "Wire EDM group OEE down 12% this week", detail: "Wire breakage events on EDM-03 correlate with a batch of NAK80 tool-steel jobs \u2014 recommend wire tension recalibration and electrode inspection before next mould job.", date: "2026-07-05" },
+  { id: "IN-02", source: "RFQ", severity: "Medium", title: "Titanium jobs trending 8% over quoted cost", detail: "3 of the last 5 aerospace Ti-6Al-4V orders exceeded quoted material + cycle-time cost \u2014 review scrap/waste factor assumption in the quotation model.", date: "2026-07-04" },
+  { id: "ERP", source: "ERP", severity: "Medium", title: "Automotive order backlog up 22% month-on-month", detail: "Velocity Automotive and two other accounts have pushed volume forward \u2014 consider reallocating HSM capacity from the tooling line for 2-3 weeks.", date: "2026-07-03" },
+  { id: "IN-04", source: "IoT", severity: "Low", title: "CNC-08 spindle load trending upward over 30 days", detail: "Gradual +6% spindle load increase suggests tool wear pattern change \u2014 schedule inspection at next tool change interval.", date: "2026-07-02" },
+  { id: "IN-05", source: "RFQ", severity: "High", title: "Missing-information rate highest on Tooling RFQs", detail: "62% of mould/tooling RFQs this quarter were missing hardness or cooling-channel details \u2014 consider a mandatory drawing checklist for that customer segment.", date: "2026-07-01" },
+  { id: "IN-06", source: "ERP", severity: "Low", title: "On-time delivery steady at 96.2%", detail: "No material change from last month; EDM-03 downtime is the primary risk to next week's delivery commitments.", date: "2026-06-30" }
+];
+const INDUSTRY_STYLES = {
+  Aerospace: "bg-sky-500/15 text-sky-300",
+  Medical: "bg-emerald-500/15 text-emerald-300",
+  Automotive: "bg-orange-500/15 text-orange-300",
+  Tooling: "bg-violet-500/15 text-violet-300",
+  Telecom: "bg-cyan-500/15 text-cyan-300",
+  Electronics: "bg-amber-500/15 text-amber-300"
+};
+const STAGE_STYLES = {
+  Received: "bg-slate-700 text-slate-200",
+  "Under Technical Review": "bg-amber-500/20 text-amber-300",
+  Quoted: "bg-sky-500/20 text-sky-300",
+  Won: "bg-emerald-500/20 text-emerald-300",
+  Lost: "bg-rose-500/20 text-rose-300"
+};
+const RISK_STYLES = { High: "bg-rose-500/15 text-rose-300 border-rose-500/30", Medium: "bg-amber-500/15 text-amber-300 border-amber-500/30", Low: "bg-slate-500/15 text-slate-300 border-slate-500/30" };
+const SEVERITY_STYLES = { High: "bg-rose-500/15 text-rose-300", Medium: "bg-amber-500/15 text-amber-300", Low: "bg-slate-500/15 text-slate-300" };
+const MACHINE_STATUS_STYLES = { Running: "bg-emerald-500/15 text-emerald-300", Idle: "bg-slate-500/15 text-slate-300", Alert: "bg-rose-500/15 text-rose-300", Maintenance: "bg-amber-500/15 text-amber-300" };
+const STAGE_ORDER = ["Received", "Under Technical Review", "Quoted"];
+function OverviewTab({ rfqs, machines, insights }) {
+  const activeRfqCount = rfqs.filter((r) => !["Won", "Lost"].includes(r.stage)).length;
+  const runningMachines = machines.filter((m) => m.status === "Running").length;
+  const avgOee = Math.round(machines.reduce((s, m) => s + m.oee, 0) / machines.length);
+  const wonCount = rfqs.filter((r) => r.stage === "Won").length;
+  const lostCount = rfqs.filter((r) => r.stage === "Lost").length;
+  const winRate = wonCount + lostCount > 0 ? Math.round(wonCount / (wonCount + lostCount) * 100) : 0;
+  const industryVolume = useMemo(() => {
+    const map = {};
+    rfqs.forEach((r) => {
+      map[r.industry] = (map[r.industry] || 0) + r.quantity;
+    });
+    const max = Math.max(...Object.values(map));
+    return Object.entries(map).map(([industry, qty]) => ({ industry, qty, pct: Math.round(qty / max * 100) }));
+  }, [rfqs]);
+  const highSeverity = insights.filter((i) => i.severity === "High").length;
+  return /* @__PURE__ */ React.createElement("div", { className: "space-y-5" }, /* @__PURE__ */ React.createElement("div", { className: `${THEME.panel} border ${THEME.border} rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4` }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h2", { className: "text-xl font-bold text-slate-50" }, "Pre-Tech Solutions Sdn Bhd"), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-400 mt-1" }, "Precision Engineering \u2014 CNC \xB7 HSM \xB7 EDM \xB7 Wirecut"), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-4 mt-3 text-xs text-slate-400" }, /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement(MapPin, { size: 13 }), " No. 2A, Solok Beringin 1, Batu Maung, 11960 Bayan Lepas, Penang"), /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement(Phone, { size: 13 }), " +604 240 4835"), /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement(Mail, { size: 13 }), " enquiry@pre-techsolutions.com")), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-500 mt-2" }, "Est. 2003 (as Premier Tooling Services) \xB7 Incorporated May 2006 \xB7 ~80 employees \xB7 Serving Aerospace, Medical, Tooling, Automotive, Telecom & Electronics")), /* @__PURE__ */ React.createElement("div", { className: "w-14 h-14 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center shadow-lg" }, /* @__PURE__ */ React.createElement(Factory, { className: "text-white", size: 26 }))), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 md:grid-cols-4 gap-4" }, /* @__PURE__ */ React.createElement(StatCard, { icon: FileSearch, label: "Active RFQs in AI Pipeline", value: activeRfqCount, sub: `${rfqs.length} total this period`, trend: "+3 this week", trendUp: true, color: "orange" }), /* @__PURE__ */ React.createElement(StatCard, { icon: Cpu, label: "Machines Running", value: `${runningMachines}/${machines.length}`, sub: "Live IoT connectivity", color: "sky" }), /* @__PURE__ */ React.createElement(StatCard, { icon: Gauge, label: "Average OEE", value: `${avgOee}%`, sub: "Across monitored fleet", trend: "-4%", color: "violet" }), /* @__PURE__ */ React.createElement(StatCard, { icon: Target, label: "Quote Win Rate", value: `${winRate}%`, sub: `${wonCount} won / ${lostCount} lost`, trend: "+6%", trendUp: true, color: "emerald" })), /* @__PURE__ */ React.createElement("div", { className: "grid lg:grid-cols-2 gap-5" }, /* @__PURE__ */ React.createElement(SectionCard, { title: "RFQ Volume by Industry", icon: BarChart3, sub: "Quantity requested, current pipeline" }, /* @__PURE__ */ React.createElement("div", { className: "space-y-3" }, industryVolume.map((row) => /* @__PURE__ */ React.createElement("div", { key: row.industry }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-xs mb-1" }, /* @__PURE__ */ React.createElement("span", { className: "text-slate-300 font-medium" }, row.industry), /* @__PURE__ */ React.createElement("span", { className: "text-slate-500" }, row.qty.toLocaleString(), " units")), /* @__PURE__ */ React.createElement("div", { className: "h-2 rounded-full bg-slate-800 overflow-hidden" }, /* @__PURE__ */ React.createElement("div", { className: "h-full bg-gradient-to-r from-orange-500 to-amber-500 rounded-full", style: { width: `${row.pct}%` } })))))), /* @__PURE__ */ React.createElement(SectionCard, { title: "AI-Flagged Priorities", icon: Sparkles, sub: `${highSeverity} high-severity insight(s) this week` }, /* @__PURE__ */ React.createElement("div", { className: "space-y-2.5" }, insights.slice(0, 4).map((i) => /* @__PURE__ */ React.createElement("div", { key: i.id, className: "flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-800/50" }, /* @__PURE__ */ React.createElement("div", { className: `mt-0.5 w-2 h-2 rounded-full ${i.severity === "High" ? "bg-rose-400" : i.severity === "Medium" ? "bg-amber-400" : "bg-slate-500"}` }), /* @__PURE__ */ React.createElement("div", { className: "flex-1 min-w-0" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-200 font-medium leading-snug" }, i.title), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-500 mt-0.5" }, i.source, " \xB7 ", i.date))))))));
+}
+function RfqAnalysisTab({ rfqs, onGenerateQuote, onUpload, uploading }) {
+  const [selectedId, setSelectedId] = useState(rfqs[0]?.id || null);
+  const [search, setSearch] = useState("");
+  const [industryFilter, setIndustryFilter] = useState("All");
+  const [quoteGenerated, setQuoteGenerated] = useState({});
+  const industries = ["All", ...Array.from(new Set(rfqs.map((r) => r.industry)))];
+  const filtered = rfqs.filter((r) => {
+    const matchesSearch = (r.customer + r.part + r.id).toLowerCase().includes(search.toLowerCase());
+    const matchesIndustry = industryFilter === "All" || r.industry === industryFilter;
+    return matchesSearch && matchesIndustry;
+  });
+  const selected = rfqs.find((r) => r.id === selectedId) || filtered[0];
+  const handleGenerate = (id) => {
+    setQuoteGenerated((prev) => ({ ...prev, [id]: true }));
+    onGenerateQuote(id);
+  };
+  return /* @__PURE__ */ React.createElement("div", { className: "grid lg:grid-cols-5 gap-5" }, /* @__PURE__ */ React.createElement("div", { className: "lg:col-span-2 space-y-4" }, /* @__PURE__ */ React.createElement(
+    SectionCard,
+    {
+      title: "Drawing Intake",
+      icon: Upload,
+      sub: "AI analyzes each submitted drawing automatically",
+      action: /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          onClick: onUpload,
+          disabled: uploading,
+          className: "flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-400 disabled:opacity-50 disabled:cursor-not-allowed text-white transition"
+        },
+        uploading ? /* @__PURE__ */ React.createElement(RefreshCw, { size: 13, className: "animate-spin" }) : /* @__PURE__ */ React.createElement(Upload, { size: 13 }),
+        uploading ? "Analyzing..." : "Upload New Drawing"
+      )
+    },
+    /* @__PURE__ */ React.createElement("div", { className: "relative mb-3" }, /* @__PURE__ */ React.createElement(Search, { className: "absolute left-3 top-2.5 text-slate-500", size: 15 }), /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        value: search,
+        onChange: (e) => setSearch(e.target.value),
+        placeholder: "Search customer, part, or RFQ ID...",
+        className: "w-full pl-9 pr-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-orange-500/50"
+      }
+    )),
+    /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1.5 mb-3" }, industries.map((ind) => /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        key: ind,
+        onClick: () => setIndustryFilter(ind),
+        className: `text-xs px-2.5 py-1 rounded-full border transition ${industryFilter === ind ? "bg-orange-500 border-orange-500 text-white" : "border-slate-700 text-slate-400 hover:border-slate-500"}`
+      },
+      ind
+    ))),
+    /* @__PURE__ */ React.createElement("div", { className: "space-y-2 max-h-[520px] overflow-y-auto pr-1" }, filtered.map((r) => /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        key: r.id,
+        onClick: () => setSelectedId(r.id),
+        className: `w-full text-left p-3 rounded-xl border transition ${selected?.id === r.id ? "border-orange-500 bg-orange-500/10" : "border-slate-800 bg-slate-800/40 hover:border-slate-600"}`
+      },
+      /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-start gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-semibold text-slate-100 truncate" }, r.part), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-500 truncate" }, r.customer)), /* @__PURE__ */ React.createElement(Badge, { text: r.stage, styleMap: STAGE_STYLES })),
+      /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 mt-2 flex-wrap" }, /* @__PURE__ */ React.createElement(Badge, { text: r.industry, styleMap: INDUSTRY_STYLES }), /* @__PURE__ */ React.createElement("span", { className: "text-[11px] text-slate-500 flex items-center gap-1" }, /* @__PURE__ */ React.createElement(FileText, { size: 11 }), r.fileName))
+    )), filtered.length === 0 && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-500 text-center py-6" }, "No RFQs match your filters."))
+  )), /* @__PURE__ */ React.createElement("div", { className: "lg:col-span-3" }, selected ? /* @__PURE__ */ React.createElement("div", { className: "space-y-4" }, /* @__PURE__ */ React.createElement(
+    SectionCard,
+    {
+      title: `AI Drawing Analysis \u2014 ${selected.id}`,
+      icon: Sparkles,
+      sub: `${selected.part} for ${selected.customer}`,
+      action: /* @__PURE__ */ React.createElement("span", { className: "text-xs font-semibold text-emerald-400 flex items-center gap-1" }, /* @__PURE__ */ React.createElement(CheckCircle2, { size: 13 }), " ", selected.aiConfidence, "% extraction confidence")
+    },
+    /* @__PURE__ */ React.createElement("div", { className: "grid sm:grid-cols-2 gap-3 mb-4" }, Object.entries(selected.specs).map(([k, v]) => /* @__PURE__ */ React.createElement("div", { key: k, className: "p-3 rounded-xl bg-slate-800/50" }, /* @__PURE__ */ React.createElement("p", { className: "text-[11px] uppercase tracking-wide text-slate-500 mb-0.5" }, k.replace(/([A-Z])/g, " $1")), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-200 font-medium" }, v))), /* @__PURE__ */ React.createElement("div", { className: "p-3 rounded-xl bg-slate-800/50" }, /* @__PURE__ */ React.createElement("p", { className: "text-[11px] uppercase tracking-wide text-slate-500 mb-0.5" }, "Quantity"), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-200 font-medium" }, selected.quantity.toLocaleString(), " units"))),
+    /* @__PURE__ */ React.createElement("div", { className: "mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-semibold text-slate-400 mb-2 flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement(Wrench, { size: 13 }), " Identified Manufacturing Processes"), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1.5" }, selected.processes.map((p) => /* @__PURE__ */ React.createElement("span", { key: p, className: "text-xs px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-300" }, p)))),
+    /* @__PURE__ */ React.createElement("div", { className: "mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-semibold text-slate-400 mb-2 flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement(AlertTriangle, { size: 13 }), " Missing Information"), selected.missing.length === 0 ? /* @__PURE__ */ React.createElement("p", { className: "text-sm text-emerald-400 flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement(CheckCircle2, { size: 14 }), " No missing information detected \u2014 drawing is complete") : /* @__PURE__ */ React.createElement("ul", { className: "space-y-1.5" }, selected.missing.map((m, idx) => /* @__PURE__ */ React.createElement("li", { key: idx, className: "text-sm text-amber-300 flex items-start gap-1.5" }, /* @__PURE__ */ React.createElement("span", { className: "mt-1.5 w-1 h-1 rounded-full bg-amber-400 flex-shrink-0" }), m)))),
+    /* @__PURE__ */ React.createElement("div", { className: "mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-semibold text-slate-400 mb-2 flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement(CircleAlert, { size: 13 }), " Manufacturing Risks"), /* @__PURE__ */ React.createElement("div", { className: "space-y-2" }, selected.risks.map((r, idx) => /* @__PURE__ */ React.createElement("div", { key: idx, className: `text-sm p-2.5 rounded-lg border ${RISK_STYLES[r.level]}` }, /* @__PURE__ */ React.createElement("span", { className: "font-semibold mr-1.5" }, "[", r.level, "]"), r.text)))),
+    /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-semibold text-slate-400 mb-2 flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement(DollarSign, { size: 13 }), " Cost Drivers"), /* @__PURE__ */ React.createElement("div", { className: "space-y-1.5" }, selected.costDrivers.map((c, idx) => /* @__PURE__ */ React.createElement("div", { key: idx, className: "flex items-center justify-between text-sm p-2 rounded-lg bg-slate-800/50" }, /* @__PURE__ */ React.createElement("span", { className: "text-slate-300" }, c.factor), /* @__PURE__ */ React.createElement(Badge, { text: c.impact, styleMap: SEVERITY_STYLES })))))
+  ), /* @__PURE__ */ React.createElement(SectionCard, { title: "Draft Quotation", icon: ClipboardList, sub: "Generated from AI-extracted specifications" }, quoteGenerated[selected.id] || selected.stage === "Quoted" || selected.stage === "Won" || selected.stage === "Lost" ? /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "grid sm:grid-cols-3 gap-3 mb-3" }, /* @__PURE__ */ React.createElement("div", { className: "p-3 rounded-xl bg-slate-800/50" }, /* @__PURE__ */ React.createElement("p", { className: "text-[11px] uppercase tracking-wide text-slate-500" }, "Unit Price"), /* @__PURE__ */ React.createElement("p", { className: "text-lg font-bold text-slate-50" }, "RM ", selected.price.toLocaleString(void 0, { minimumFractionDigits: 2 }))), /* @__PURE__ */ React.createElement("div", { className: "p-3 rounded-xl bg-slate-800/50" }, /* @__PURE__ */ React.createElement("p", { className: "text-[11px] uppercase tracking-wide text-slate-500" }, "Lead Time"), /* @__PURE__ */ React.createElement("p", { className: "text-lg font-bold text-slate-50" }, selected.leadTime)), /* @__PURE__ */ React.createElement("div", { className: "p-3 rounded-xl bg-slate-800/50" }, /* @__PURE__ */ React.createElement("p", { className: "text-[11px] uppercase tracking-wide text-slate-500" }, "Order Total"), /* @__PURE__ */ React.createElement("p", { className: "text-lg font-bold text-slate-50" }, "RM ", (selected.price * selected.quantity).toLocaleString(void 0, { maximumFractionDigits: 0 })))), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-emerald-400 flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement(CheckCircle2, { size: 13 }), " Quotation draft ready \u2014 ready for technical sign-off and customer dispatch."), selected.lostReason && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-rose-400 mt-2 flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement(AlertTriangle, { size: 13 }), selected.lostReason)) : /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      onClick: () => handleGenerate(selected.id),
+      className: "flex items-center gap-2 text-sm font-semibold px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-white transition"
+    },
+    /* @__PURE__ */ React.createElement(Sparkles, { size: 15 }),
+    " Generate Quotation from AI Analysis"
+  ))) : /* @__PURE__ */ React.createElement("div", { className: "p-10 text-center text-slate-500" }, "Select an RFQ to view its AI analysis.")));
+}
+function MachineMonitoringTab({ machines, onAcknowledge }) {
+  const [selectedId, setSelectedId] = useState(machines[0]?.id || null);
+  const [statusFilter, setStatusFilter] = useState("All");
+  const [search, setSearch] = useState("");
+  const statuses = ["All", "Running", "Idle", "Alert", "Maintenance"];
+  const filtered = machines.filter((m) => {
+    const matchesStatus = statusFilter === "All" || m.status === statusFilter;
+    const matchesSearch = (m.name + m.model + m.id).toLowerCase().includes(search.toLowerCase());
+    return matchesStatus && matchesSearch;
+  });
+  const selected = machines.find((m) => m.id === selectedId) || filtered[0];
+  const counts = statuses.slice(1).map((s) => ({ status: s, count: machines.filter((m) => m.status === s).length }));
+  return /* @__PURE__ */ React.createElement("div", { className: "space-y-5" }, /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 md:grid-cols-4 gap-3" }, counts.map((c) => /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      key: c.status,
+      onClick: () => setStatusFilter(statusFilter === c.status ? "All" : c.status),
+      className: `${THEME.panel} border rounded-xl p-3 text-left transition ${statusFilter === c.status ? "border-orange-500" : THEME.border}`
+    },
+    /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between" }, /* @__PURE__ */ React.createElement(Badge, { text: c.status, styleMap: MACHINE_STATUS_STYLES }), /* @__PURE__ */ React.createElement("span", { className: "text-lg font-bold text-slate-100" }, c.count))
+  ))), /* @__PURE__ */ React.createElement("div", { className: "grid lg:grid-cols-5 gap-5" }, /* @__PURE__ */ React.createElement("div", { className: "lg:col-span-2" }, /* @__PURE__ */ React.createElement(SectionCard, { title: "Connected Machines", icon: Cpu, sub: "Live IoT feed from shop floor" }, /* @__PURE__ */ React.createElement("div", { className: "relative mb-3" }, /* @__PURE__ */ React.createElement(Search, { className: "absolute left-3 top-2.5 text-slate-500", size: 15 }), /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      value: search,
+      onChange: (e) => setSearch(e.target.value),
+      placeholder: "Search machine, model, or ID...",
+      className: "w-full pl-9 pr-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-orange-500/50"
+    }
+  )), /* @__PURE__ */ React.createElement("div", { className: "space-y-2 max-h-[480px] overflow-y-auto pr-1" }, filtered.map((m) => /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      key: m.id,
+      onClick: () => setSelectedId(m.id),
+      className: `w-full text-left p-3 rounded-xl border transition ${selected?.id === m.id ? "border-orange-500 bg-orange-500/10" : "border-slate-800 bg-slate-800/40 hover:border-slate-600"}`
+    },
+    /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-start gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-semibold text-slate-100 truncate" }, m.name), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-500 truncate" }, m.model, " \xB7 ", m.id)), /* @__PURE__ */ React.createElement(Badge, { text: m.status, styleMap: MACHINE_STATUS_STYLES })),
+    /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 mt-2 text-[11px] text-slate-500" }, /* @__PURE__ */ React.createElement("span", null, "OEE ", m.oee, "%"), m.alerts.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "text-rose-400 flex items-center gap-1" }, /* @__PURE__ */ React.createElement(AlertTriangle, { size: 11 }), m.alerts.length, " alert(s)"))
+  )), filtered.length === 0 && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-500 text-center py-6" }, "No machines match your filters.")))), /* @__PURE__ */ React.createElement("div", { className: "lg:col-span-3" }, selected ? /* @__PURE__ */ React.createElement("div", { className: "space-y-4" }, /* @__PURE__ */ React.createElement(SectionCard, { title: selected.name, icon: Activity, sub: `${selected.model} \xB7 ${selected.type}`, action: /* @__PURE__ */ React.createElement(Badge, { text: selected.status, styleMap: MACHINE_STATUS_STYLES }) }, /* @__PURE__ */ React.createElement("div", { className: "grid sm:grid-cols-3 gap-3 mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "p-3 rounded-xl bg-slate-800/50" }, /* @__PURE__ */ React.createElement("p", { className: "text-[11px] uppercase tracking-wide text-slate-500" }, "OEE"), /* @__PURE__ */ React.createElement("p", { className: "text-lg font-bold text-slate-50" }, selected.oee, "%")), /* @__PURE__ */ React.createElement("div", { className: "p-3 rounded-xl bg-slate-800/50" }, /* @__PURE__ */ React.createElement("p", { className: "text-[11px] uppercase tracking-wide text-slate-500" }, "Utilization"), /* @__PURE__ */ React.createElement("p", { className: "text-lg font-bold text-slate-50" }, selected.utilization, "%")), /* @__PURE__ */ React.createElement("div", { className: "p-3 rounded-xl bg-slate-800/50" }, /* @__PURE__ */ React.createElement("p", { className: "text-[11px] uppercase tracking-wide text-slate-500" }, "Parts Today"), /* @__PURE__ */ React.createElement("p", { className: "text-lg font-bold text-slate-50" }, selected.partsToday))), /* @__PURE__ */ React.createElement("div", { className: "space-y-2.5 mb-4" }, [
+    { label: "Availability", value: selected.availability },
+    { label: "Performance", value: selected.performance },
+    { label: "Quality", value: selected.quality }
+  ].map((row) => /* @__PURE__ */ React.createElement("div", { key: row.label }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-xs mb-1" }, /* @__PURE__ */ React.createElement("span", { className: "text-slate-400" }, row.label), /* @__PURE__ */ React.createElement("span", { className: "text-slate-300 font-medium" }, row.value, "%")), /* @__PURE__ */ React.createElement("div", { className: "h-2 rounded-full bg-slate-800 overflow-hidden" }, /* @__PURE__ */ React.createElement("div", { className: "h-full bg-gradient-to-r from-sky-500 to-blue-500 rounded-full", style: { width: `${row.value}%` } }))))), /* @__PURE__ */ React.createElement("div", { className: "grid sm:grid-cols-3 gap-3 text-sm" }, /* @__PURE__ */ React.createElement("div", { className: "p-2.5 rounded-lg bg-slate-800/50" }, /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-slate-500" }, "Spindle Load"), /* @__PURE__ */ React.createElement("p", { className: "text-slate-200 font-medium" }, selected.spindleLoad, "%")), /* @__PURE__ */ React.createElement("div", { className: "p-2.5 rounded-lg bg-slate-800/50" }, /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-slate-500" }, "Vibration"), /* @__PURE__ */ React.createElement("p", { className: "text-slate-200 font-medium" }, selected.vibration)), /* @__PURE__ */ React.createElement("div", { className: "p-2.5 rounded-lg bg-slate-800/50" }, /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-slate-500" }, "Housing Temp"), /* @__PURE__ */ React.createElement("p", { className: "text-slate-200 font-medium" }, selected.temp, "\xB0C")))), /* @__PURE__ */ React.createElement(SectionCard, { title: "Active Alerts", icon: AlertTriangle, sub: "Auto-generated from IoT sensor thresholds" }, selected.alerts.length === 0 ? /* @__PURE__ */ React.createElement("p", { className: "text-sm text-emerald-400 flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement(CheckCircle2, { size: 14 }), " No active alerts on this machine.") : /* @__PURE__ */ React.createElement("div", { className: "space-y-2.5" }, selected.alerts.map((a) => /* @__PURE__ */ React.createElement("div", { key: a.id, className: `p-3 rounded-xl border flex items-start justify-between gap-3 ${RISK_STYLES[a.severity] || RISK_STYLES.Medium}` }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(Badge, { text: a.severity, styleMap: SEVERITY_STYLES }), /* @__PURE__ */ React.createElement("p", { className: "text-sm mt-1.5" }, a.text)), /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      onClick: () => onAcknowledge(selected.id, a.id),
+      className: "flex-shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-100 transition whitespace-nowrap"
+    },
+    "Acknowledge & Dispatch"
+  )))))) : /* @__PURE__ */ React.createElement("div", { className: "p-10 text-center text-slate-500" }, "Select a machine to view live details."))));
+}
+function InsightsTab({ insights, rfqs, machines }) {
+  const [sourceFilter, setSourceFilter] = useState("All");
+  const [reportType, setReportType] = useState(null);
+  const [reportGenerated, setReportGenerated] = useState(false);
+  const sources = ["All", "ERP", "IoT", "RFQ"];
+  const filtered = insights.filter((i) => sourceFilter === "All" || i.source === sourceFilter);
+  const onTimeDelivery = 96.2;
+  const avgOee = Math.round(machines.reduce((s, m) => s + m.oee, 0) / machines.length);
+  const wonCount = rfqs.filter((r) => r.stage === "Won").length;
+  const lostCount = rfqs.filter((r) => r.stage === "Lost").length;
+  const winRate = wonCount + lostCount > 0 ? Math.round(wonCount / (wonCount + lostCount) * 100) : 0;
+  const avgTurnaround = "2.4 days";
+  const REPORT_TYPES = [
+    { id: "weekly-ops", label: "Weekly Operations Review", sections: ["Machine OEE & Downtime Summary", "RFQ Intake & Conversion", "Open Risk & Alert Log", "Action Items for Next Week"] },
+    { id: "monthly-mgmt", label: "Monthly Management Review", sections: ["Revenue & Quote Win Rate Trend", "Capacity Utilization by Machine Group", "Customer Industry Mix", "Cost Variance Analysis", "Strategic Recommendations"] },
+    { id: "quality", label: "Quality & Risk Review", sections: ["High-Risk RFQs Requiring Engineering Sign-off", "Missing-Information Trend by Customer", "Machine Alert Frequency", "Corrective Action Log"] }
+  ];
+  const handleGenerateReport = (id) => {
+    setReportType(id);
+    setReportGenerated(true);
+  };
+  const activeReport = REPORT_TYPES.find((r) => r.id === reportType);
+  return /* @__PURE__ */ React.createElement("div", { className: "space-y-5" }, /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 md:grid-cols-4 gap-4" }, /* @__PURE__ */ React.createElement(StatCard, { icon: Clock, label: "On-Time Delivery", value: `${onTimeDelivery}%`, trend: "+0.4%", trendUp: true, color: "emerald" }), /* @__PURE__ */ React.createElement(StatCard, { icon: Gauge, label: "Avg. Machine Utilization", value: `${avgOee}%`, trend: "-4%", color: "sky" }), /* @__PURE__ */ React.createElement(StatCard, { icon: Target, label: "Quote-to-Win Rate", value: `${winRate}%`, trend: "+6%", trendUp: true, color: "orange" }), /* @__PURE__ */ React.createElement(StatCard, { icon: Zap, label: "Avg. Quote Turnaround", value: avgTurnaround, sub: "From drawing intake to draft quote", trend: "-1.1 days", trendUp: true, color: "violet" })), /* @__PURE__ */ React.createElement("div", { className: "grid lg:grid-cols-3 gap-5" }, /* @__PURE__ */ React.createElement("div", { className: "lg:col-span-2" }, /* @__PURE__ */ React.createElement(
+    SectionCard,
+    {
+      title: "AI-Generated Insights",
+      icon: Sparkles,
+      sub: "Consolidated from ERP, IoT machine data, and RFQ analysis",
+      action: /* @__PURE__ */ React.createElement("div", { className: "flex gap-1.5" }, sources.map((s) => /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          key: s,
+          onClick: () => setSourceFilter(s),
+          className: `text-xs px-2.5 py-1 rounded-full border transition ${sourceFilter === s ? "bg-orange-500 border-orange-500 text-white" : "border-slate-700 text-slate-400 hover:border-slate-500"}`
+        },
+        s
+      )))
+    },
+    /* @__PURE__ */ React.createElement("div", { className: "space-y-2.5" }, filtered.map((i) => /* @__PURE__ */ React.createElement("div", { key: i.id, className: "p-3 rounded-xl bg-slate-800/50" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2 mb-1" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement(Badge, { text: i.severity, styleMap: SEVERITY_STYLES }), /* @__PURE__ */ React.createElement(Badge, { text: i.source, styleMap: { ERP: "bg-violet-500/15 text-violet-300", IoT: "bg-sky-500/15 text-sky-300", RFQ: "bg-orange-500/15 text-orange-300" } })), /* @__PURE__ */ React.createElement("span", { className: "text-[11px] text-slate-500" }, i.date)), /* @__PURE__ */ React.createElement("p", { className: "text-sm font-semibold text-slate-100" }, i.title), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-400 mt-1 leading-relaxed" }, i.detail))), filtered.length === 0 && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-500 text-center py-6" }, "No insights from this source right now."))
+  )), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(SectionCard, { title: "Generate Custom Report", icon: ClipboardList, sub: "Consolidates ERP + IoT + RFQ data on demand" }, /* @__PURE__ */ React.createElement("div", { className: "space-y-2 mb-3" }, REPORT_TYPES.map((r) => /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      key: r.id,
+      onClick: () => handleGenerateReport(r.id),
+      className: `w-full text-left p-3 rounded-xl border transition text-sm ${reportType === r.id ? "border-orange-500 bg-orange-500/10 text-slate-100" : "border-slate-800 bg-slate-800/40 text-slate-300 hover:border-slate-600"}`
+    },
+    r.label
+  ))), reportGenerated && activeReport && /* @__PURE__ */ React.createElement("div", { className: "p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-semibold text-emerald-300 mb-2 flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement(CheckCircle2, { size: 13 }), " ", activeReport.label, " generated"), /* @__PURE__ */ React.createElement("ul", { className: "space-y-1 mb-3" }, activeReport.sections.map((s) => /* @__PURE__ */ React.createElement("li", { key: s, className: "text-xs text-slate-300 flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement(ChevronRight, { size: 11, className: "text-slate-500" }), s))), /* @__PURE__ */ React.createElement("button", { className: "flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-100 transition" }, /* @__PURE__ */ React.createElement(Download, { size: 13 }), " Download Report (PDF)"))))));
+}
+function QuotationPipelineTab({ rfqs, onAdvance }) {
+  const [search, setSearch] = useState("");
+  const [stageFilter, setStageFilter] = useState("All");
+  const allStages = ["Received", "Under Technical Review", "Quoted", "Won", "Lost"];
+  const stageCounts = allStages.map((s) => ({ stage: s, count: rfqs.filter((r) => r.stage === s).length }));
+  const filtered = rfqs.filter((r) => {
+    const matchesSearch = (r.customer + r.part + r.id).toLowerCase().includes(search.toLowerCase());
+    const matchesStage = stageFilter === "All" || r.stage === stageFilter;
+    return matchesSearch && matchesStage;
+  });
+  return /* @__PURE__ */ React.createElement("div", { className: "space-y-5" }, /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 md:grid-cols-5 gap-3" }, stageCounts.map((s) => /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      key: s.stage,
+      onClick: () => setStageFilter(stageFilter === s.stage ? "All" : s.stage),
+      className: `${THEME.panel} border rounded-xl p-3 text-left transition ${stageFilter === s.stage ? "border-orange-500" : THEME.border}`
+    },
+    /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between" }, /* @__PURE__ */ React.createElement(Badge, { text: s.stage, styleMap: STAGE_STYLES }), /* @__PURE__ */ React.createElement("span", { className: "text-lg font-bold text-slate-100" }, s.count))
+  ))), /* @__PURE__ */ React.createElement(SectionCard, { title: "Quotation Pipeline", icon: Boxes, sub: "Received \u2192 Technical Review \u2192 Quoted \u2192 Won / Lost" }, /* @__PURE__ */ React.createElement("div", { className: "relative mb-4" }, /* @__PURE__ */ React.createElement(Search, { className: "absolute left-3 top-2.5 text-slate-500", size: 15 }), /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      value: search,
+      onChange: (e) => setSearch(e.target.value),
+      placeholder: "Search customer, part, or RFQ ID...",
+      className: "w-full pl-9 pr-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-orange-500/50"
+    }
+  )), /* @__PURE__ */ React.createElement("div", { className: "overflow-x-auto" }, /* @__PURE__ */ React.createElement("table", { className: "w-full text-sm" }, /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", { className: "text-left text-xs text-slate-500 border-b border-slate-800" }, /* @__PURE__ */ React.createElement("th", { className: "pb-2 pr-3" }, "RFQ"), /* @__PURE__ */ React.createElement("th", { className: "pb-2 pr-3" }, "Customer"), /* @__PURE__ */ React.createElement("th", { className: "pb-2 pr-3" }, "Part"), /* @__PURE__ */ React.createElement("th", { className: "pb-2 pr-3" }, "Industry"), /* @__PURE__ */ React.createElement("th", { className: "pb-2 pr-3" }, "Qty"), /* @__PURE__ */ React.createElement("th", { className: "pb-2 pr-3" }, "Stage"), /* @__PURE__ */ React.createElement("th", { className: "pb-2 pr-3" }, "Action"))), /* @__PURE__ */ React.createElement("tbody", null, filtered.map((r) => /* @__PURE__ */ React.createElement("tr", { key: r.id, className: "border-b border-slate-800/60" }, /* @__PURE__ */ React.createElement("td", { className: "py-2.5 pr-3 text-slate-400" }, r.id), /* @__PURE__ */ React.createElement("td", { className: "py-2.5 pr-3 text-slate-200 font-medium" }, r.customer), /* @__PURE__ */ React.createElement("td", { className: "py-2.5 pr-3 text-slate-300" }, r.part), /* @__PURE__ */ React.createElement("td", { className: "py-2.5 pr-3" }, /* @__PURE__ */ React.createElement(Badge, { text: r.industry, styleMap: INDUSTRY_STYLES })), /* @__PURE__ */ React.createElement("td", { className: "py-2.5 pr-3 text-slate-300" }, r.quantity.toLocaleString()), /* @__PURE__ */ React.createElement("td", { className: "py-2.5 pr-3" }, /* @__PURE__ */ React.createElement(Badge, { text: r.stage, styleMap: STAGE_STYLES })), /* @__PURE__ */ React.createElement("td", { className: "py-2.5 pr-3" }, STAGE_ORDER.includes(r.stage) ? /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      onClick: () => onAdvance(r.id),
+      className: "flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-400 text-white transition whitespace-nowrap"
+    },
+    "Advance ",
+    /* @__PURE__ */ React.createElement(ArrowRight, { size: 12 })
+  ) : /* @__PURE__ */ React.createElement("span", { className: "text-xs text-slate-600" }, "\u2014")))), filtered.length === 0 && /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("td", { colSpan: 7, className: "py-6 text-center text-slate-500" }, "No RFQs match your filters.")))))));
+}
+const TABS = [
+  { id: "overview", label: "Overview", icon: Gauge },
+  { id: "rfq", label: "AI Drawing Analysis", icon: Sparkles },
+  { id: "machines", label: "Machine Monitoring (IoT)", icon: Cpu },
+  { id: "insights", label: "ERP & BI Insights", icon: BarChart3 },
+  { id: "pipeline", label: "Quotation Pipeline", icon: Boxes }
+];
+function PreTechSolutionsDashboard() {
+  const [activeTab, setActiveTab] = useState("overview");
+  const [rfqs, setRfqs] = useState(RFQ_POOL);
+  const [machines, setMachines] = useState(MACHINES);
+  const [insights, setInsights] = useState(AI_INSIGHTS_POOL);
+  const [uploading, setUploading] = useState(false);
+  const [uploadCounter, setUploadCounter] = useState(0);
+  const [toast, setToast] = useState(null);
+  const showToast = (msg) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 3200);
+  };
+  const handleGenerateQuote = (id) => {
+    setRfqs((prev) => prev.map((r) => r.id === id && r.stage === "Received" ? { ...r, stage: "Under Technical Review" } : r));
+    showToast("Draft quotation generated from AI analysis.");
+  };
+  const handleAdvance = (id) => {
+    setRfqs(
+      (prev) => prev.map((r) => {
+        if (r.id !== id) return r;
+        const idx = STAGE_ORDER.indexOf(r.stage);
+        if (idx === -1 || idx === STAGE_ORDER.length - 1) {
+          return { ...r, stage: "Quoted" === r.stage ? "Quoted" : r.stage };
+        }
+        return { ...r, stage: STAGE_ORDER[idx + 1] };
+      })
+    );
+    showToast("RFQ advanced to next pipeline stage.");
+  };
+  const handleAcknowledgeAlert = (machineId, alertId) => {
+    setMachines(
+      (prev) => prev.map((m) => {
+        if (m.id !== machineId) return m;
+        const remainingAlerts = m.alerts.filter((a) => a.id !== alertId);
+        return {
+          ...m,
+          alerts: remainingAlerts,
+          status: remainingAlerts.length === 0 && m.status === "Alert" ? "Running" : m.status,
+          oee: remainingAlerts.length === 0 && m.status === "Alert" ? Math.min(90, m.oee + 20) : m.oee
+        };
+      })
+    );
+    showToast("Alert acknowledged \u2014 maintenance team notified.");
+  };
+  const handleUpload = () => {
+    setUploading(true);
+    const template = UPLOAD_SIM_POOL[uploadCounter % UPLOAD_SIM_POOL.length];
+    setTimeout(() => {
+      const newRfq = {
+        ...template,
+        id: `RFQ-${2480 + uploadCounter}`,
+        dateSubmitted: "2026-07-07",
+        stage: "Received"
+      };
+      setRfqs((prev) => [newRfq, ...prev]);
+      setUploadCounter((c) => c + 1);
+      setUploading(false);
+      showToast(`New drawing analyzed: ${newRfq.part} (${newRfq.aiConfidence}% confidence).`);
+    }, 1400);
+  };
+  return /* @__PURE__ */ React.createElement("div", { className: `min-h-screen ${THEME.bg} ${THEME.text} font-sans` }, /* @__PURE__ */ React.createElement("header", { className: "border-b border-slate-800 bg-slate-950/95 sticky top-0 z-10 backdrop-blur" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-7xl mx-auto px-5 py-4 flex items-center justify-between flex-wrap gap-3" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3" }, /* @__PURE__ */ React.createElement("div", { className: "w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center shadow-md" }, /* @__PURE__ */ React.createElement(Factory, { className: "text-white", size: 20 })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h1", { className: "font-bold text-slate-50 leading-tight" }, "Pre-Tech Solutions Sdn Bhd"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-500" }, "AI Quotation & Manufacturing Intelligence Platform"))), /* @__PURE__ */ React.createElement("nav", { className: "flex flex-wrap gap-1.5" }, TABS.map((t) => {
+    const Icon = t.icon;
+    return /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        key: t.id,
+        onClick: () => setActiveTab(t.id),
+        className: `flex items-center gap-1.5 text-sm font-medium px-3 py-2 rounded-xl transition ${activeTab === t.id ? "bg-orange-500 text-white shadow" : "text-slate-400 hover:text-slate-200 hover:bg-slate-800"}`
+      },
+      /* @__PURE__ */ React.createElement(Icon, { size: 15 }),
+      " ",
+      t.label
+    );
+  })))), /* @__PURE__ */ React.createElement("main", { className: "max-w-7xl mx-auto px-5 py-6" }, activeTab === "overview" && /* @__PURE__ */ React.createElement(OverviewTab, { rfqs, machines, insights }), activeTab === "rfq" && /* @__PURE__ */ React.createElement(RfqAnalysisTab, { rfqs, onGenerateQuote: handleGenerateQuote, onUpload: handleUpload, uploading }), activeTab === "machines" && /* @__PURE__ */ React.createElement(MachineMonitoringTab, { machines, onAcknowledge: handleAcknowledgeAlert }), activeTab === "insights" && /* @__PURE__ */ React.createElement(InsightsTab, { insights, rfqs, machines }), activeTab === "pipeline" && /* @__PURE__ */ React.createElement(QuotationPipelineTab, { rfqs, onAdvance: handleAdvance })), toast && /* @__PURE__ */ React.createElement("div", { className: "fixed bottom-5 right-5 bg-slate-800 border border-slate-700 text-slate-100 text-sm px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2 z-20" }, /* @__PURE__ */ React.createElement(CheckCircle2, { size: 16, className: "text-emerald-400" }), " ", toast));
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(PreTechSolutionsDashboard));
+
+</script>
+</body>
+</html>
